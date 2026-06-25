@@ -26,7 +26,7 @@ async function joinConversation(userId, conversationId) {
   if (!conversation) {
     throw new HttpError("Conversation does not exist.", 404);
   }
-  
+
   const existingParticipant = await prisma.conversationParticipant.findUnique({
     where: {
       conversationId_userId: {
@@ -84,7 +84,6 @@ async function getParticipants(conversationId) {
 /* -- helper func to reduce repeated logic */
 
 async function initializeConversation(participants, metaData, creatorId) {
-  console.log(participants);
   const initialConversation = await prisma.conversation.create({
     data: {
       ...metaData,

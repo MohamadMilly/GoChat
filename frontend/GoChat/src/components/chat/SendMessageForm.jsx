@@ -1,4 +1,4 @@
-import { createContext, memo, useContext, useState } from "react";
+import { createContext, memo, useCallback, useContext, useState } from "react";
 import { socket } from "../../socket";
 import { useEffect } from "react";
 import { useRef } from "react";
@@ -85,29 +85,42 @@ export const SendMessageForm = memo(({ messagesListRef }) => {
   } = useContext(ChatPageContext);
 
   const messageTextAreaRef = useRef(null);
-
+  const sendMessageFormRef = useRef(null);
   useTyping(message, conversationId.toString());
   const send = useSendMessage();
   const scroll = useScrollDown(messagesListRef);
 
-  const handleSendMessage = async (e) => {
-    e.preventDefault();
-    const messageData = {
-      message: message,
-      previewFileURL: previewFileURL,
-      mediaFileData: mediaFileData,
-      repliedMessage: repliedMessage,
-    };
-    send(messageData, user, conversationId);
-    scroll();
+  const handleSendMessage = useCallback(
+    (e) => {
+      e.preventDefault();
+      const messageData = {
+        message: message,
+        previewFileURL: previewFileURL,
+        mediaFileData: mediaFileData,
+        repliedMessage: repliedMessage,
+      };
+      send(messageData, user, conversationId);
+      scroll();
 
-    // state reset
-    setMessage("");
-    setHasAttached(false);
-    setRepliedMessage(null);
-    setStickersOpen(false);
-    setMediaFileData({ file: null, mimeType: null });
-  };
+      // state reset
+      setMessage("");
+      setHasAttached(false);
+      setRepliedMessage(null);
+      setStickersOpen(false);
+      setMediaFileData({ file: null, mimeType: null });
+    },
+    [
+      conversationId,
+      mediaFileData,
+      message,
+      previewFileURL,
+      repliedMessage,
+      scroll,
+      send,
+      setRepliedMessage,
+      user,
+    ],
+  );
 
   const handlePickEmoji = (emojiObj) => {
     setMessage((prev) => prev + emojiObj.emoji);
@@ -126,7 +139,22 @@ export const SendMessageForm = memo(({ messagesListRef }) => {
     setMediaFileData({ file: null, mimeType: null });
     setHasAttached(false);
   };
-
+  useEffect(() => {
+    const textareaEl = messageTextAreaRef.current;
+    const sendMessageFormEl = sendMessageFormRef.current;
+    
+    if (!textareaEl || !sendMessageFormEl) return;
+    function onKeyDown(e) {
+      if (!e.shiftKey && e.key === "Enter") {
+        if (message.trim() !== "") {
+          sendMessageFormEl.requestSubmit();
+        }
+      }
+    }
+    textareaEl.addEventListener("keydown", onKeyDown);
+    
+    return () => textareaEl.removeEventListener("keydown", onKeyDown);
+  }, [handleSendMessage, message]);
   return (
     <SendMessageFormContext value={{ repliedMessage, scroll }}>
       <div
@@ -198,7 +226,12 @@ export const SendMessageForm = memo(({ messagesListRef }) => {
         )}
         {(permissions ? permissions?.sendingMessages : true) ||
         isCurrentUserAdmin ? (
-          <form className="relative" method="POST" onSubmit={handleSendMessage}>
+          <form
+            ref={sendMessageFormRef}
+            className="relative"
+            method="POST"
+            onSubmit={handleSendMessage}
+          >
             <EmojiPicker
               style={{
                 backgroundColor: theme === "light" ? "white" : "#1e2939",

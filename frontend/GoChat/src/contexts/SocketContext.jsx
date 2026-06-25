@@ -231,7 +231,11 @@ export function SocketProvider({ children }) {
             ...page,
             messages: page.messages.map((message) => {
               if (message.id === editedMessage.id) {
-                return editedMessage;
+                return {
+                  ...editedMessage,
+                  sender: message.sender,
+                  reactions: message.reactions,
+                };
               }
               return message;
             }),

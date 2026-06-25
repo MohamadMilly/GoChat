@@ -143,7 +143,7 @@ async function reactToMessage(
         ),
       },
     };
-    console.log(filteredReaction);
+
     socket.broadcast
       .to(conversationId.toString())
       .emit("reaction", filteredReaction);

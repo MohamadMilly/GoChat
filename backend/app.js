@@ -48,7 +48,7 @@ io.on("connection", async (socket) => {
   }
   setUpSocketsEvents(socket, io);
   const userOffsets = socket.handshake.auth.serverOffset;
-  console.log(userOffsets);
+ 
   if (socket.recovered) {
     console.log("✅ Handled by native Socket.io recovery engine.");
   } else if (userOffsets && Object.keys(userOffsets).length > 0) {
