@@ -146,7 +146,9 @@ export const SendMessageForm = memo(({ messagesListRef }) => {
     if (!textareaEl || !sendMessageFormEl) return;
     function onKeyDown(e) {
       if (!e.shiftKey && e.key === "Enter") {
-        if (e.isComposing || e.keyCode === 229) return;
+        const isMobileVirtualKeyboard =
+          window.matchMedia("(pointer: coarse)").matches;
+        if (isMobileVirtualKeyboard) return;
         if (message.trim() !== "") {
           sendMessageFormEl.requestSubmit();
         }
