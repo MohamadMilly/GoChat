@@ -142,17 +142,18 @@ export const SendMessageForm = memo(({ messagesListRef }) => {
   useEffect(() => {
     const textareaEl = messageTextAreaRef.current;
     const sendMessageFormEl = sendMessageFormRef.current;
-    
+
     if (!textareaEl || !sendMessageFormEl) return;
     function onKeyDown(e) {
       if (!e.shiftKey && e.key === "Enter") {
+        if (e.isComposing || e.keyCode === 229) return;
         if (message.trim() !== "") {
           sendMessageFormEl.requestSubmit();
         }
       }
     }
     textareaEl.addEventListener("keydown", onKeyDown);
-    
+
     return () => textareaEl.removeEventListener("keydown", onKeyDown);
   }, [handleSendMessage, message]);
   return (
